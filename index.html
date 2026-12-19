@@ -1,0 +1,474 @@
+
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weekly retrieval print pack</title>
+<meta name="claude:search" content="Teacher tool that builds one ready-to-print PDF of the daily retrieval practice sheets for a school week, or a zip of one PDF per week. You pick the folder of sheets and a week; it chooses each day's page from your timetable and the A/B week calendar, checks it against the date on the sheet, and puts two copies on every A4 page. Similar to a 2-up worksheet print or imposition tool.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#F7F7F5;--surf:#fff;--ink:#202020;--mute:#666;--line:#E4E4E0;--hover:#F1F1EE;--acc:#8E334C;--accbg:#F8ECF0;--prim:#8E334C;--onprim:#fff;--orange:#EC9454;--link2:#EC9454;--redbg:#FBEAEE;--red:#8E334C;--yelbg:#F7F6C2;--yel:#C4C13C;--grnbg:#E4E8B9;--grn:#A0AA3E;--shadow:0 4px 18px rgba(0,0,0,.14);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1E1E1E;--surf:#282828;--ink:#EEE;--mute:#A3A3A3;--line:#3A3A3A;--hover:#333;--acc:#EE8DAB;--accbg:#3A2530;--prim:#B5476A;--link2:#8E334C;--redbg:#3D2530;--red:#EE8DAB;--yelbg:#3B3A1C;--yel:#D9D65A;--grnbg:#2F3519;--grn:#C6CD78;--shadow:0 4px 18px rgba(0,0,0,.55)}}
+:root[data-theme="dark"]{--bg:#1E1E1E;--surf:#282828;--ink:#EEE;--mute:#A3A3A3;--line:#3A3A3A;--hover:#333;--acc:#EE8DAB;--accbg:#3A2530;--prim:#B5476A;--link2:#8E334C;--redbg:#3D2530;--red:#EE8DAB;--yelbg:#3B3A1C;--yel:#D9D65A;--grnbg:#2F3519;--grn:#C6CD78;--shadow:0 4px 18px rgba(0,0,0,.55)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:800px;margin:0 auto;padding:0 16px}
+.top{background:var(--surf);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:56px;font-weight:600}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--orange)}
+.intro{margin:20px 0 0;color:var(--mute)}
+h2{font-size:17px;font-weight:600;margin:0}
+h3{font-size:14px;font-weight:600;margin:18px 0 8px;color:var(--acc)}
+p{margin:6px 0}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.num{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);display:grid;place-items:center;font-size:13px;font-weight:600}
+.hint,.mute{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px}
+button,input[type=date],input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:42px}
+button{cursor:pointer;font-weight:500}
+button:not(.tile):not(.big):not(.go):hover{background:var(--hover)}
+button.big,button.go{background:var(--prim);border-color:var(--prim);color:var(--onprim);font-weight:600;min-height:44px;padding:8px 20px}
+button.big:hover,button.go:hover{filter:brightness(1.1)}
+button.ico{width:42px;padding:0;display:grid;place-items:center}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=checkbox]{appearance:none;width:20px;height:20px;margin:0 6px 0 0;border:1.5px solid var(--mute);border-radius:5px;background:transparent;vertical-align:-5px;cursor:pointer;display:inline-grid;place-content:center}
+input[type=checkbox]:checked{background:var(--prim);border-color:var(--prim)}
+input[type=checkbox]:checked::after{content:"";width:10px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+label{display:inline-flex;align-items:center;gap:8px}
+.sr{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.dd{position:relative;display:inline-block}
+.ddb{display:inline-flex;align-items:center;gap:10px;text-align:left;min-width:96px;justify-content:space-between}
+.ddb::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translate(-2px,-2px)}
+.ddm{position:absolute;top:calc(100% + 4px);left:0;min-width:100%;max-height:260px;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--surf);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);z-index:30}
+.ddm li{padding:8px 10px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.ddm li:hover{background:var(--hover)}
+.ddm li[aria-selected=true]{background:var(--accbg);color:var(--acc);font-weight:600}
+#found{margin:14px 0 0}
+#found.ok{color:var(--ink)}
+#found.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);margin-right:8px}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:500;color:var(--acc);padding:4px 0}
+#levels{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+#levels:not(:empty)::before{content:"Level for each year";width:100%;font-weight:600;font-size:14px}
+.lv{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 14px 4px 0}
+.weeknav{display:flex;align-items:center;gap:10px;margin-top:10px}
+.wkbox{flex:1;text-align:center;line-height:1.3}
+.wkbox b{display:block;font-size:20px;font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-top:16px}
+.day{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:76px}
+.day span{color:var(--mute);margin-left:4px}
+.day p{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.day i{font-style:normal;font-weight:600;font-size:13px;background:var(--orange);color:#3A1824;border-radius:5px;padding:0 7px}
+.day em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:4px}
+.off{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--hover) 6px 7px)}
+.note{background:var(--accbg);border-radius:8px;padding:8px 12px;margin-top:12px;font-size:14px}
+.tt{display:flex;flex-wrap:wrap;gap:24px;margin-top:12px}
+table{border-collapse:collapse}
+caption{text-align:left;font-weight:600;padding-bottom:6px}
+th,td{padding:4px 8px;text-align:center;font-weight:400}
+th[scope=row]{text-align:left}
+.grid{display:grid;grid-template-columns:72px repeat(5,minmax(96px,1fr));gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.gh{text-align:center;font-size:13px;color:var(--mute);padding:4px 0;border-radius:6px}
+.gy{align-self:center;font-weight:600}
+.gy small{display:block;font-weight:400;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid;border-radius:8px;padding:9px 10px;min-height:66px;line-height:1.25;color:var(--ink);font-weight:600;font-size:14px}
+.tile .ic{position:absolute;top:9px;right:9px;display:grid}
+.tile small{font-size:12px;font-weight:500;color:var(--mute)}
+.tile:hover{box-shadow:0 2px 8px rgba(0,0,0,.2)}
+svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg .spin{transform-origin:8px 8px;animation:spin 1s linear infinite}
+.tile.pop{animation:pop .32s ease}
+@keyframes pop{0%{transform:scale(.93)}60%{transform:scale(1.05)}100%{transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.blank{border:1px dashed var(--line);border-radius:8px;min-height:66px}
+.red{background:var(--redbg);border-color:var(--red)}
+.yel{background:var(--yelbg);border-color:var(--yel)}
+.grn{background:var(--grnbg);border-color:var(--grn)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px}
+.lg{display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 8px;border:1px solid;border-radius:999px;font-size:13px}
+.legend button{min-height:34px;padding:2px 12px;font-size:13px;margin-left:auto}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--mute)}
+.bar{position:sticky;bottom:0;z-index:5;background:var(--surf);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+#sum{font-weight:600}
+#msg{flex-basis:100%;margin:0;color:var(--mute);font-size:14px}
+#msg:empty,[hidden]{display:none!important}
+#tip{position:fixed;z-index:50;max-width:280px;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;pointer-events:none;box-shadow:var(--shadow);overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;display:flex;gap:16px;align-items:center;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;box-shadow:var(--shadow);max-width:min(92vw,520px);font-size:14px}
+#toast button{background:none;border:0;min-height:0;padding:0;color:var(--link2);font-weight:600}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="logo"></span>Retrieval print pack</div></header>
+<main class="wrap">
+<p class="intro">Build a print-ready PDF of this week’s retrieval sheets, with two copies to a page.</p>
+
+<section class="card">
+<div class="sh"><span class="num">1</span><h2>Sheets</h2></div>
+<p class="hint">Select the folder that contains your retrieval sheets. Files are read in your browser and are never uploaded.</p>
+<div class="row"><button id="pick" class="big">Select folder</button><span class="mute">or drop a folder here</span></div>
+<p id="found" class="mute">No folder selected.</p>
+<div id="levels"></div>
+<details><summary>Add individual files</summary>
+<div class="row"><button id="pickf">Add PDF files</button><button id="clr">Clear all</button></div>
+<p class="mute">Files you add are combined with the ones already loaded.</p></details>
+<details><summary>Page matching</summary>
+<p class="mute">By default the page for each day is found by reading the date printed on the sheet. Change this only if the wrong pages are selected.</p>
+<div id="lays"></div></details>
+<input id="dir" type="file" webkitdirectory multiple hidden>
+<input id="fil" type="file" accept=".pdf" multiple hidden>
+<input id="one" type="file" accept=".pdf" hidden>
+</section>
+
+<section class="card">
+<div class="sh"><span class="num">2</span><h2>Week</h2></div>
+<div class="weeknav"><button id="prev" class="ico" aria-label="Previous week"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><div class="wkbox"><b id="wk"></b><span id="wkdesc" class="mute"></span></div><button id="next" class="ico" aria-label="Next week"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div>
+<div class="row"><button id="today">This week</button>
+<label>Weeks to include <select id="span"><option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option><option value="6">6 weeks</option><option value="H">Until the next break</option></select></label>
+<label>Go to date <input id="date" type="date"></label></div>
+<div id="strip" class="strip"></div>
+<div id="notes"></div>
+<details><summary>Timetable</summary>
+<p class="mute">Select the days you teach each year. Saved on this device only.</p>
+<div id="tt" class="tt"></div>
+<p><button id="reset">Restore default</button></p></details>
+</section>
+
+<section class="card">
+<div class="sh"><span class="num">3</span><h2>Review</h2></div>
+<p class="hint">Confirm each sheet is the right one. Select a sheet to mark it as checked. Sheets whose printed date matches are checked automatically.</p>
+<div id="plan"></div>
+</section>
+</main>
+
+<div class="bar"><div class="wrap">
+<span id="sum">No folder selected</span>
+<div class="act"><label id="perl" hidden><input type="checkbox" id="per">Separate file for each week (.zip)</label><button id="go" class="go">Download</button></div>
+<p id="msg" role="status" aria-live="polite"></p>
+</div></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="tip" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>window.pdfjsLib&&(pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js")</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DN=["Mon","Tue","Wed","Thu","Fri"], YEARS=[7,8,9,10,11];
+// Calendar 2026-27: Monday of each school week -> A/B. Weeks not listed are holidays.
+const WK=Object.fromEntries(("2026-09-07A,2026-09-14B,2026-09-21A,2026-09-28B,2026-10-05A,2026-10-12B,2026-11-02A,2026-11-09B,2026-11-16A,2026-11-23B,2026-11-30A,2026-12-07B,2026-12-14A,2027-01-04B,2027-01-11A,2027-01-18B,2027-01-25A,2027-02-01B,2027-02-08A,2027-02-22B,2027-03-01A,2027-03-08B,2027-03-15A,2027-03-22B,2027-04-12A,2027-04-19B,2027-04-26A,2027-05-03B,2027-05-10A,2027-05-17B,2027-05-24A,2027-06-07B,2027-06-14A,2027-06-21B,2027-06-28A,2027-07-05B,2027-07-12A,2027-07-19B").split(",").map(s=>[s.slice(0,10),s[10]]));
+const KEYS=Object.keys(WK).sort();
+// Single days inside a school week when the school is closed.
+const CLOSED={"2027-01-04":"Staff training day","2027-03-26":"Bank holiday","2027-05-03":"Bank holiday"};
+const FOCUS={"2027-02-22":1,"2027-04-12":1}; // Yr 11-13 focus days
+// Default timetable: years taught Mon..Fri
+const DEF={A:[[8,11],[8,9,10],[7,8,10],[7,8,10,11],[7]],B:[[7,11],[7,8,11],[7,8,10],[7,11],[8,10]]};
+
+const iso=d=>d.toISOString().slice(0,10);
+const parse=s=>new Date(s+"T00:00:00Z");
+const addDays=(s,n)=>{const d=parse(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const monday=s=>addDays(s,-((parse(s).getUTCDay()+6)%7));
+const fmt=(s,long)=>{const d=parse(s);return d.getUTCDate()+" "+(long?MON[d.getUTCMonth()]+" "+d.getUTCFullYear():MON[d.getUTCMonth()].slice(0,3))};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let tt=store.get("rp-tt",DEF), levels=store.get("rp-lv",{}), idx={}, LV={}, found=0, bad=[], lay=store.get("rp-lay",{}), span="1";
+const docs=new Map(), busy=new Set(), ok=new Set(), maps=new Map();
+let slot=null;
+if(!tt||!tt.A||!tt.B||tt.A.length!==5||tt.B.length!==5)tt=JSON.parse(JSON.stringify(DEF));
+const today=iso(new Date());
+let mon=KEYS.find(k=>addDays(k,4)>=today)||KEYS[KEYS.length-1];
+const dlP=window.claude?claude.use("downloads").catch(()=>null):Promise.resolve(null);
+
+function week(m=mon){
+  const L=WK[m];
+  return DN.map((n,i)=>{
+    const date=addDays(m,i), why=CLOSED[date]||(L?"":"School holiday");
+    const ys=why?[]:tt[L][i].filter(y=>!(FOCUS[date]&&y>=11));
+    return{n,date,why,ys};
+  });
+}
+const lvKey=y=>{const ks=Object.keys(LV[y]||{}).sort();return ks.includes(levels[y])?levels[y]:ks.includes("core")?"core":ks[0]};
+const usable=i=>i.state==="ok"&&i.page>0;
+// Sheets are either one page per calendar day, or one page per weekday; anything else is flagged, never guessed.
+const DATE_RE=new RegExp("\\b(\\d{1,2})\\s*(?:st|nd|rd|th)?\\s+("+MON.join("|")+")\\b","i");
+const wdOrd=date=>{const t=parse(date);let o=0;for(let i=1;i<=t.getUTCDate();i++)if(new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),i)).getUTCDay()%6)o++;return o};
+// Which page holds this date? Auto uses the date printed on each sheet, else the month's layout; other modes are set by the user.
+function resolve(date,n,map,y){
+  const L=lay[y]||{m:"auto"}, t=parse(date), d=t.getUTCDate(), hit=map&&map.get(t.getUTCMonth()+"-"+d);
+  let page=L.m==="day"?d:L.m==="weekday"?wdOrd(date):L.m==="offset"?d+(+L.o||0):hit||pageFor(date,n);
+  if(page<1||page>n)page=0;
+  return{page,ver:!page||!map?"?":hit===page?"yes":hit?"no":"?"};
+}
+const weeks=()=>{
+  const start=span==="H"&&!WK[mon]?(KEYS.find(k=>k>mon)||mon):mon, out=[start], n=span==="H"?99:+span;
+  while(out.length<n){const k=KEYS.find(k=>k>out[out.length-1]);if(!k||(span==="H"&&k!==addDays(out[out.length-1],7)))break;out.push(k)}
+  return out;
+};
+const allItems=()=>weeks().flatMap(m=>plan(week(m)));
+// Read the date printed at the top of every page, so pages can be matched to days.
+async function scan(f){
+  if(maps.has(f))return maps.get(f);
+  const run=async()=>{
+    const p=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise, m=new Map();
+    for(let n=1;n<=p.numPages;n++){
+      const t=(await(await p.getPage(n)).getTextContent()).items.map(x=>x.str).join(" "), r=t.match(DATE_RE);
+      if(r){const key=MON.findIndex(x=>x.toLowerCase()===r[2].toLowerCase())+"-"+(+r[1]);if(!m.has(key))m.set(key,n)}
+    }
+    p.destroy();return m.size?m:null;
+  };
+  const m=window.pdfjsLib?await Promise.race([run().catch(()=>null),new Promise(r=>setTimeout(()=>r(null),20000))]):null;
+  maps.set(f,m);return m;
+}
+function pageFor(date,n){
+  const dt=parse(date),Y=dt.getUTCFullYear(),M=dt.getUTCMonth(),d=dt.getUTCDate(),dim=new Date(Date.UTC(Y,M+1,0)).getUTCDate();
+  if(n===dim)return d;
+  let tot=0,ord=0;
+  for(let i=1;i<=dim;i++){if(new Date(Date.UTC(Y,M,i)).getUTCDay()%6){tot++;if(i<=d)ord++}}
+  return n===tot?ord:0;
+}
+async function getDoc(f){
+  if(!docs.has(f))docs.set(f,await PDFLib.PDFDocument.load(await f.arrayBuffer()).catch(()=>null));
+  return docs.get(f);
+}
+const green=i=>usable(i)&&(i.ver==="yes"||ok.has(ckey(i)));
+const ckey=i=>i.y+"|"+i.date+"|"+i.k+"|"+i.page+"|"+i.file.name+i.file.size;
+function tipOf(i){
+  const h=`Year ${i.y}, ${fmt(i.date)}: `;
+  if(i.state==="missing")return h+"no file for "+i.m+" Year "+i.y+(i.k?" "+LV[i.y][i.k]:"")+". Click to select a file.";
+  if(i.state==="loading")return h+"checking "+i.file.name;
+  if(i.state==="unreadable")return h+i.file.name+" could not be read. Click to select another file.";
+  if(!i.page)return h+i.file.name+" has "+i.n+" pages, which doesn’t match this month. Set the page layout for Year "+i.y+" above, or select another file.";
+  const sh=i.map&&[...i.map].find(([k,p])=>p===i.page), v=i.ver==="yes"?". Matched: the sheet is dated "+fmt(i.date)+".":i.ver==="no"?". Warning: this page is dated "+(sh?sh[0].split("-")[1]+" "+MON[sh[0].split("-")[0]].slice(0,3):"another day")+". Click to mark as checked anyway.":green(i)?". Marked as checked. Click to undo.":". Click to mark as checked.";
+  return h+"page "+i.page+" of "+i.n+" in "+i.file.name+v;
+}
+const sv=p=>`<svg viewBox="0 0 16 16" aria-hidden="true">${p}</svg>`;
+const IC={ok:sv('<path d="M3 8.5l3.2 3.2L13 5"/>'),eye:sv('<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5M8 11h.01"/>'),x:sv('<path d="M4 4l8 8M12 4l-8 8"/>'),spin:sv('<path class="spin" d="M8 2.5a5.5 5.5 0 105.5 5.5"/>')};
+const flash=new Set();
+let toastT=0;
+function toast(msg,undo){
+  const t=$("#toast");t.innerHTML="";
+  const m=document.createElement("span");m.textContent=msg;t.append(m);
+  if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{undo();t.hidden=true};t.append(b)}
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},7000);
+}
+function mark(list,on){list.forEach(i=>{const k=ckey(i);on?ok.add(k):ok.delete(k);flash.add(i.y+"|"+i.date)});render();setTimeout(()=>flash.clear(),600)}
+function planHTML(items,WS){
+  const pend=items.some(i=>usable(i)&&!green(i));
+  const tail=`<div class="legend"><span class="lg red">${IC.x}Missing</span><span class="lg yel">${IC.eye}Needs review</span><span class="lg grn">${IC.ok}Ready</span>${pend?`<button id="ca">Mark all as checked</button>`:""}</div>`;
+  return WS.map(w=>{const g=weekHTML(items.filter(i=>w.some(d=>d.date===i.date)),w);return WS.length>1?`<h3>Week ${WK[monday(w[0].date)]||""}, starting ${fmt(w[0].date)}</h3>`+g:g}).join("")+tail;
+}
+function weekHTML(items,w){
+  const ys=YEARS.filter(y=>items.some(i=>i.y===y));
+  if(!ys.length)return `<p class="mute">No lessons this week.</p>`;
+  const pend=items.some(i=>usable(i)&&!green(i));
+  return `<div class="grid"><div></div>${w.map(d=>`<div class="gh${d.why?" off":""}"><b>${d.n}</b> ${fmt(d.date)}</div>`).join("")}${ys.map(y=>`<div class="gy">Year ${y}<small>${esc(LV[y]?LV[y][lvKey(y)]:"")}</small></div>${w.map(d=>{
+    const i=items.find(i=>i.y===y&&i.date===d.date);if(!i)return `<div class="blank"></div>`;
+    const c=green(i)?"grn":usable(i)||i.state==="loading"?"yel":"red", t=tipOf(i);
+    return `<button class="tile ${c}${flash.has(y+"|"+i.date)?" pop":""}" data-y="${y}" data-d="${i.date}" data-tip="${esc(t)}" aria-label="${esc(t)}"><span class="ic">${IC[c==="grn"?"ok":c==="yel"?(i.state==="loading"?"spin":"eye"):"x"]}</span><span>${usable(i)?"Page "+i.page:i.state==="loading"?"Checking":i.state==="ok"?"Layout?":"No file"}</span><small>${c==="grn"?(i.ver==="yes"?"Date matched":"Checked"):c==="yel"?(i.state==="loading"?"Reading sheet":i.ver==="no"?"Date differs":"Needs review"):"Select file"}</small></button>`}).join("")}`).join("")}</div>`;
+}
+async function need(items){
+  const fs=[...new Set(items.filter(i=>i.file&&!(docs.has(i.file)&&maps.has(i.file))&&!busy.has(i.file)).map(i=>i.file))];
+  if(!fs.length||!window.PDFLib)return;
+  fs.forEach(f=>busy.add(f));
+  for(const f of fs){await getDoc(f);await scan(f);busy.delete(f);render()}
+  fs.forEach(f=>busy.delete(f));render();
+}
+function plan(w){
+  const out=[];
+  for(const y of YEARS)for(const d of w)if(d.ys.includes(y)){
+    const mi=parse(d.date).getUTCMonth(), m=MON[mi], k=lvKey(y), file=k?(idx[y+"|"+k+"|"+mi]||null):null, doc=file&&docs.get(file), map=file&&maps.get(file);
+    const n=doc?doc.getPageCount():0, r=doc?resolve(d.date,n,map,y):{page:0,ver:"?"};
+    out.push({y,date:d.date,m,k,file,map,state:!file?"missing":doc===undefined||map===undefined?"loading":doc===null?"unreadable":"ok",n,page:r.page,ver:r.ver});
+  }
+  return out;
+}
+function render(){
+  const w=week(), L=WK[mon], WS=weeks().map(m=>week(m)), items=WS.flatMap(plan), ready=items.filter(green);
+  const outside=mon<KEYS[0]||mon>addDays(KEYS[KEYS.length-1],6);
+  $("#date").value=mon;
+  $("#wk").textContent=L?"Week "+L:"No A/B week";
+  $("#wkdesc").textContent="starting Monday "+fmt(mon,true)+(WS.length>1?`, covering ${WS.length} weeks`:"");
+  $("#strip").innerHTML=w.map(d=>`<div class="day${d.why?" off":""}"><b>${d.n}</b><span>${fmt(d.date)}</span>${d.why?`<em>${esc(d.why)}</em>`:`<p>${d.ys.length?d.ys.map(y=>`<i>Y${y}</i>`).join(""):"<em>No lessons</em>"}</p>`}</div>`).join("");
+  const notes=[];
+  if(outside)notes.push("This date is outside the 2026–27 calendar, so no A/B week is known.");
+  WS.flat().forEach(d=>{if(FOCUS[d.date])notes.push(fmt(d.date)+" is a Year 11–13 focus day, so Year 11 is left out that day.")});
+  $("#notes").innerHTML=notes.map(n=>`<div class="note">${esc(n)}</div>`).join("");
+  $("#tip").hidden=true;
+  $("#plan").innerHTML=found?planHTML(items,WS):`<p class="empty">Select a folder above to see this week’s sheets.</p>`;
+  $("#perl").hidden=WS.length<2;
+  {const pn=items.filter(i=>usable(i)&&!green(i)).length, ms=items.filter(i=>!usable(i)&&i.state!=="loading").length;
+  $("#sum").textContent=!found?"No folder chosen yet":ready.length+" page"+(ready.length===1?"":"s")+" ready"+(pn?", "+pn+" need review":"")+(ms?", "+ms+" missing":"")}
+  $("#go").disabled=!ready.length;
+  $("#go").textContent=ready.length?(WS.length>1&&$("#per").checked?"Download ZIP":"Download PDF"):"Download";
+  if(!found&&items.length)$("#msg").textContent="Select a folder to enable the download.";
+  if(found)need(items);
+}
+function renderTT(){
+  $("#tt").innerHTML=["A","B"].map(L=>`<table><caption>Week ${L}</caption><thead><tr><td></td>${DN.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody>${YEARS.map(y=>`<tr><th scope="row">Year ${y}</th>${DN.map((d,i)=>`<td><input type="checkbox" data-l="${L}" data-i="${i}" data-y="${y}" aria-label="Year ${y}, ${d}, week ${L}" ${tt[L][i].includes(y)?"checked":""}></td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
+}
+function renderLevels(){
+  queueMicrotask(enhance);
+  const lays=[["auto","Automatic (reads the date on each sheet)"],["day","Page number = day of the month"],["weekday","Page number = school day of the month"],["offset","Day of the month plus a number"]];
+  const ys=Object.keys(LV).sort((a,b)=>a-b);
+  $("#levels").innerHTML=ys.map(y=>`<label class="lv">Year ${y} <select data-y="${y}">${Object.entries(LV[y]).map(([k,v])=>`<option value="${esc(k)}"${k===lvKey(y)?" selected":""}>${esc(v)}</option>`).join("")}</select></label>`).join("");
+  $("#lays").innerHTML=ys.map(y=>{const L=lay[y]||{m:"auto",o:0};return `<div class="lv"><b>Year ${y}</b><select data-lay="${y}" aria-label="How pages are matched for Year ${y}">${lays.map(([v,t])=>`<option value="${v}"${L.m===v?" selected":""}>${t}</option>`).join("")}</select>${L.m==="offset"?`<input type="number" data-off="${y}" value="${+L.o||0}" aria-label="Page offset for Year ${y}" style="width:4.5rem">`:""}</div>`}).join("");
+}
+function parseSheet(f){
+  const path=f.webkitRelativePath||f.name, dirs=path.split("/").slice(0,-1);
+  if(!/\.pdf$/i.test(f.name)||dirs.some(d=>/teacher/i.test(d))||!/student/i.test(path))return null;
+  const base=f.name.replace(/\.pdf$/i,""), mi=MON.findIndex(m=>new RegExp(m,"i").test(base));
+  const ym=base.match(/Year\s*(\d+)/i)||path.match(/Year\s*(\d+)/i);
+  if(mi<0||!ym)return null;
+  // Level comes from what is left of the file name, else from the folder above "Student sheets".
+  let lv=base.replace(/year\s*\d+/ig," ").replace(new RegExp(MON[mi],"ig")," ").replace(/student/ig," ").replace(/\b(19|20)\d\d\b/g," ").replace(/(^|[^\d-])\d{2}(?![\d-])/g,"$1 ").replace(/[–—_]+/g," ").replace(/\s+/g," ").trim();
+  if(!lv&&dirs.length>1)lv=dirs[dirs.length-2].trim();
+  if(!lv)return null;
+  return{y:+ym[1],mi,lv:lv.replace(/^nuture$/i,"Nurture")};
+}
+function ingest(files){
+  bad=[];
+  for(const f of files){
+    const s=parseSheet(f);
+    if(s){const k=s.lv.toLowerCase();(LV[s.y]=LV[s.y]||{})[k]=s.lv;idx[s.y+"|"+k+"|"+s.mi]=f}else if(/\.pdf$/i.test(f.name)&&!/teacher/i.test((f.webkitRelativePath||"")+f.name))bad.push(f.name);
+  }
+  found=Object.keys(idx).length;
+  const ys=Object.keys(LV).sort((a,b)=>a-b), skip=bad.length?` Couldn’t place ${bad.length} PDF${bad.length>1?"s":""} (${bad.slice(0,2).join(", ")}${bad.length>2?"…":""}). Single files can miss their year or level, so pick the folder instead.`:"";
+  $("#found").className=found?"ok":"mute";
+  $("#found").textContent=found?`${found} sheets found for Year${ys.length>1?"s":""} ${ys.join(", ")}.`+skip:"No student sheets found. Select the folder that contains the Student sheets folders, not a single PDF."+skip;
+  renderLevels();
+  $("#msg").textContent="";
+  render();
+}
+async function build(items){
+  const{PDFDocument,degrees,rgb}=PDFLib, out=await PDFDocument.create();
+  const W=595.28,H=841.89,skipped=[];
+  for(const it of items){
+    const src=await getDoc(it.file);
+    
+    if(!src||it.page>src.getPageCount()){skipped.push(`${fmt(it.date)} Year ${it.y}`);continue}
+    const[emb]=await out.embedPdf(src,[it.page-1]), pg=out.addPage([W,H]);
+    const s=Math.min(W/emb.height,(H/2)/emb.width);
+    for(let b=0;b<2;b++)pg.drawPage(emb,{x:(W-emb.height*s)/2,y:H-b*H/2-(H/2-emb.width*s)/2,xScale:s,yScale:s,rotate:degrees(-90)});
+    pg.drawLine({start:{x:0,y:H/2},end:{x:W,y:H/2},thickness:.5,color:rgb(.7,.7,.7),dashArray:[4,4]});
+  }
+  return{bytes:await out.save(),skipped};
+}
+async function save(name,bytes,mime="application/pdf"){
+  const blob=new Blob([bytes],{type:mime}), dl=await dlP;
+  if(dl){await dl.save({filename:name,data:blob});return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+}
+$("#go").onclick=async()=>{
+  const all=allItems().filter(green), b=$("#go");
+  if(!window.PDFLib){$("#msg").textContent="The PDF library did not load. Check your internet connection and reload.";return}
+  b.disabled=true;$("#msg").textContent="Building…";
+  try{
+    const per=$("#per").checked&&weeks().length>1, groups=per?[...new Set(all.map(i=>monday(i.date)))].map(m=>[m,all.filter(i=>monday(i.date)===m)]):[[mon,all]], skipped=[];
+    if(per){
+      if(!window.JSZip)throw new Error("the zip library did not load");
+      const z=new JSZip();
+      for(const[m,its]of groups){const r=await build(its);skipped.push(...r.skipped);z.file(`Retrieval-wc-${m}.pdf`,r.bytes)}
+      await save(`Retrieval-weeks-from-${mon}.zip`,await z.generateAsync({type:"uint8array"}),"application/zip");
+    }else{const r=await build(all);skipped.push(...r.skipped);await save(weeks().length===1?`Retrieval-wc-${mon}.pdf`:`Retrieval-wc-${mon}-${weeks().length}wks.pdf`,r.bytes)}
+    
+    $("#msg").textContent=skipped.length?"Skipped, page not in the file: "+skipped.join(", ")+".":"";
+    const n=all.length-skipped.length;toast(`Saved ${per?"zip":"PDF"}: ${n} sheet${n===1?"":"s"} to print, ${n*2} copies`);
+  }catch(e){$("#msg").textContent=e&&e.code==="declined"?"Save cancelled.":"Could not build the PDF: "+(e&&e.message||e)}
+  b.disabled=false;
+};
+$("#pick").onclick=()=>$("#dir").click();
+$("#pickf").onclick=()=>$("#fil").click();
+$("#dir").onchange=e=>{ingest([...e.target.files]);e.target.value=""};
+$("#fil").onchange=e=>{ingest([...e.target.files]);e.target.value=""};
+$("#clr").onclick=()=>{idx={};LV={};docs.clear();maps.clear();ok.clear();ingest([])};
+$("#one").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f||!slot)return;
+  const k=slot.k||"manual";(LV[slot.y]=LV[slot.y]||{})[k]=LV[slot.y][k]||"Picked file";
+  idx[slot.y+"|"+k+"|"+slot.mi]=f;if(!slot.k)levels[slot.y]=k;
+  ingest([]);
+};
+$("#plan").onclick=e=>{
+  if(e.target.closest("#ca")){const l=allItems().filter(i=>usable(i)&&!green(i));mark(l,true);toast(`Marked ${l.length} sheet${l.length===1?"":"s"} as checked`,()=>mark(l,false));return}
+  const t=e.target.closest(".tile");if(!t)return;
+  const i=allItems().find(i=>i.y==t.dataset.y&&i.date===t.dataset.d);if(!i||i.state==="loading")return;
+  if(usable(i)){
+    if(i.ver==="yes"){toast("Already matched to the date printed on the sheet");return}
+    const was=green(i);mark([i],!was);
+    toast(was?"Check removed":"Marked as checked",()=>mark([i],was));
+    const q=document.querySelector(`.tile[data-y="${t.dataset.y}"][data-d="${t.dataset.d}"]`);if(q)q.focus();
+  }else{slot={y:i.y,k:i.k,mi:parse(i.date).getUTCMonth()};$("#one").click()}
+};
+const tip=$("#tip");
+function showTip(t){
+  const[h,...r]=t.dataset.tip.split(": ");tip.innerHTML=`<b>${esc(h)}</b><br>${esc(r.join(": "))}`;tip.hidden=false;
+  const a=t.getBoundingClientRect(),b=tip.getBoundingClientRect();
+  tip.style.left=Math.max(8,Math.min(innerWidth-b.width-8,a.left+a.width/2-b.width/2))+"px";
+  tip.style.top=(a.top-b.height-8>8?a.top-b.height-8:a.bottom+8)+"px";
+}
+$("#plan").onmouseover=$("#plan").onfocusin=e=>{const t=e.target.closest(".tile");if(t)showTip(t)};
+$("#plan").onmouseout=$("#plan").onfocusout=()=>{tip.hidden=true};
+addEventListener("scroll",()=>{tip.hidden=true},true);
+function enhance(){
+  document.querySelectorAll("select:not([data-e])").forEach(s=>{
+    s.dataset.e=1;s.classList.add("sr");s.tabIndex=-1;
+    const label=s.getAttribute("aria-label")||(s.parentElement.firstChild.textContent||"").trim()||"Choose";
+    const w=document.createElement("div"),b=document.createElement("button"),m=document.createElement("ul");
+    w.className="dd";b.type="button";b.className="ddb";b.setAttribute("aria-haspopup","listbox");b.setAttribute("aria-label",label);
+    m.className="ddm";m.setAttribute("role","listbox");m.hidden=true;
+    s.replaceWith(w);w.append(s,b,m);
+    const sync=()=>{b.textContent=s.selectedOptions[0]?s.selectedOptions[0].text:""};
+    const close=()=>{m.hidden=true};
+    const pick=i=>{s.selectedIndex=i;sync();close();s.dispatchEvent(new Event("change",{bubbles:true}));b.focus()};
+    b.onclick=()=>{if(!m.hidden)return close();document.querySelectorAll(".ddm").forEach(x=>{x.hidden=true});m.innerHTML=[...s.options].map((o,i)=>`<li role="option" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}</li>`).join("");m.hidden=false};
+    m.onclick=e=>{const li=e.target.closest("li");if(li)pick(+li.dataset.i)};
+    b.onkeydown=e=>{
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=s.selectedIndex+(e.key==="ArrowDown"?1:-1);if(n>=0&&n<s.options.length)pick(n)}
+      else if(e.key==="Escape")close();
+    };
+    sync();
+  });
+}
+document.addEventListener("click",e=>{if(!e.target.closest(".dd"))document.querySelectorAll(".ddm").forEach(m=>{m.hidden=true})});
+async function walk(en,p,out){
+  if(en.isFile){const f=await new Promise(r=>en.file(r));Object.defineProperty(f,"webkitRelativePath",{value:p+f.name});out.push(f)}
+  else{const rd=en.createReader();let b;do{b=await new Promise(r=>rd.readEntries(r));for(const c of b)await walk(c,p+en.name+"/",out)}while(b.length)}
+}
+const dz=document.querySelector("section");
+dz.ondragover=e=>e.preventDefault();
+dz.ondrop=async e=>{
+  e.preventDefault();
+  const es=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean), out=[];
+  if(es.length){$("#found").textContent="Reading…";for(const en of es)await walk(en,"",out)}else out.push(...e.dataTransfer.files);
+  ingest(out);
+};
+$("#date").onchange=e=>{if(e.target.value){mon=monday(e.target.value);render()}};
+$("#levels").onchange=$("#lays").onchange=e=>{
+  const d=e.target.dataset;
+  if(d.y){levels[d.y]=e.target.value;store.set("rp-lv",levels)}
+  else if(d.lay){lay[d.lay]={m:e.target.value,o:(lay[d.lay]||{}).o||0};store.set("rp-lay",lay);renderLevels()}
+  else if(d.off){lay[d.off]={m:"offset",o:+e.target.value||0};store.set("rp-lay",lay)}
+  render();
+};
+$("#span").onchange=e=>{span=e.target.value;render()};
+$("#per").onchange=render;
+$("#today").onclick=()=>{mon=KEYS.find(k=>addDays(k,4)>=today)||KEYS[KEYS.length-1];render()};
+$("#next").onclick=()=>{const k=KEYS.find(k=>k>mon);if(k){mon=k;render()}};
+$("#prev").onclick=()=>{const k=KEYS.filter(k=>k<mon).pop();if(k){mon=k;render()}};
+$("#tt").onchange=e=>{
+  const t=e.target,L=t.dataset.l,i=+t.dataset.i,y=+t.dataset.y, s=new Set(tt[L][i]);
+  t.checked?s.add(y):s.delete(y);tt[L][i]=[...s].sort((a,b)=>a-b);store.set("rp-tt",tt);render();
+};
+$("#reset").onclick=()=>{tt=JSON.parse(JSON.stringify(DEF));store.set("rp-tt",tt);renderTT();render()};
+renderTT();render();enhance();
+</script>
+</body>
+</html>
